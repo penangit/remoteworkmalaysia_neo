@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RWM × Hotel NEO+ — Money Flow Explainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; }
+  svg { display: inline-block; vertical-align: middle; }
+
+  :root {
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /* ---- semantic accents (shared, lightly tuned per theme below) ---- */
+    --customer:  #4aa6ff;  --customer-glow: rgba(74,166,255,0.32);
+    --rwm:       #ff5d8f;   --rwm-glow:      rgba(255,93,143,0.30);
+    --hotel:     #2fe0a8;   --hotel-glow:    rgba(47,224,168,0.30);
+    --cafe:      #9d8bff;   --cafe-glow:     rgba(157,139,255,0.30);
+    --gold:      #ffc24b;   --gold-glow:     rgba(255,194,75,0.30);
+  }
+
+  /* ============ DARK (default) ============ */
+  :root, [data-theme="dark"] {
+    --bg-0:      #070b16;
+    --glass:     rgba(20, 28, 48, 0.55);
+    --glass-2:   rgba(28, 38, 64, 0.45);
+    --surface-0: rgba(9, 14, 26, 0.65);
+    --surface-1: rgba(22, 30, 52, 0.5);
+    --surface-2: rgba(34, 45, 74, 0.5);
+
+    --border:        rgba(120, 150, 220, 0.14);
+    --border-strong: rgba(140, 175, 255, 0.32);
+
+    --text-primary:   #eaf0ff;
+    --text-secondary: #9fb0d6;
+    --text-muted:     #6a7aa3;
+
+    --card-shadow: 0 18px 50px -28px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.04);
+    --body-glow:
+      radial-gradient(1100px 700px at 12% -8%, rgba(74,166,255,0.10), transparent 55%),
+      radial-gradient(1000px 800px at 100% 0%, rgba(157,139,255,0.10), transparent 50%),
+      radial-gradient(900px 700px at 80% 110%, rgba(47,224,168,0.07), transparent 55%);
+    --grid-line: rgba(120,150,220,0.035);
+    --head-gradient: linear-gradient(120deg, #eaf0ff 20%, #9d8bff 55%, #4aa6ff 90%);
+    --icon-ink: #06101f;          /* text/icon color sitting on a solid accent chip */
+    --receipt-paper: #f7f4ea;
+    --receipt-ink:   #2a2622;
+    --receipt-supp:  #fbf2d6;
+    --receipt-supp-ink: #6b4708;
+  }
+
+  /* ============ LIGHT ============ */
+  [data-theme="light"] {
+    --bg-0:      #eef1f8;
+    --glass:     rgba(255, 255, 255, 0.72);
+    --glass-2:   rgba(255, 255, 255, 0.6);
+    --surface-0: rgba(241, 244, 251, 0.9);
+    --surface-1: rgba(255, 255, 255, 0.7);
+    --surface-2: rgba(236, 240, 250, 0.85);
+
+    --border:        rgba(40, 70, 130, 0.14);
+    --border-strong: rgba(40, 90, 200, 0.34);
+
+    --text-primary:   #16203a;
+    --text-secondary: #4a597a;
+    --text-muted:     #7c89a8;
+
+    --card-shadow: 0 14px 36px -22px rgba(30,50,110,0.28), inset 0 1px 0 rgba(255,255,255,0.7);
+    --body-glow:
+      radial-gradient(1100px 700px at 12% -8%, rgba(74,166,255,0.16), transparent 55%),
+      radial-gradient(1000px 800px at 100% 0%, rgba(157,139,255,0.16), transparent 52%),
+      radial-gradient(900px 700px at 80% 110%, rgba(47,224,168,0.12), transparent 55%);
+    --grid-line: rgba(40,70,130,0.05);
+    --head-gradient: linear-gradient(120deg, #1d2b52 15%, #6b4fd6 52%, #2479d6 88%);
+    --icon-ink: #ffffff;
+    --receipt-paper: #fffdf6;
+    --receipt-ink:   #2a2622;
+    --receipt-supp:  #fbf2d6;
+    --receipt-supp-ink: #6b4708;
+
+    /* slightly deepen accents so they read on white */
+    --customer:  #2b7fe0;  --customer-glow: rgba(43,127,224,0.22);
+    --rwm:       #e0356f;   --rwm-glow:      rgba(224,53,111,0.20);
+    --hotel:     #12a878;   --hotel-glow:    rgba(18,168,120,0.20);
+    --cafe:      #6f5ae0;   --cafe-glow:     rgba(111,90,224,0.20);
+    --gold:      #d9971f;   --gold-glow:     rgba(217,151,31,0.22);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    background: var(--body-glow), var(--bg-0);
+    min-height: 100vh;
+    padding: 28px 20px 56px;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    transition: background-color .35s, color .35s;
+  }
+  /* faint grid texture for the "instrument panel" feel */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(1200px 900px at 50% 20%, #000 30%, transparent 90%);
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ---------- Header ---------- */
+  .page-head { margin: 0 0 26px; }
+  .head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px 8px 11px; border-radius: 999px;
+    background: var(--surface-1); border: 1px solid var(--border);
+    color: var(--text-secondary); cursor: pointer; font-family: var(--font-mono);
+    font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+    transition: all .2s; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .theme-toggle:hover { border-color: var(--border-strong); color: var(--text-primary); transform: translateY(-1px); }
+  .theme-toggle .tt-icon { width: 16px; height: 16px; display: inline-flex; color: var(--gold); }
+  [data-theme="light"] .theme-toggle .tt-icon { color: var(--cafe); }
+  .theme-toggle .tt-icon svg { width: 16px; height: 16px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--text-secondary);
+    padding: 6px 13px; border-radius: 999px;
+    background: var(--surface-1); border: 1px solid var(--border);
+    margin: 0 0 16px;
+  }
+  .eyebrow .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--hotel); box-shadow: 0 0 10px var(--hotel-glow);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .page-head h1 {
+    font-size: clamp(24px, 4.4vw, 38px); font-weight: 600; line-height: 1.12;
+    margin: 0 0 10px; letter-spacing: -0.02em;
+    background: var(--head-gradient);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .page-head p {
+    font-size: 14px; color: var(--text-secondary); margin: 0; max-width: 60ch;
+  }
+  .audience { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
+  .aud-label { font-size: 10px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin-right: 2px; }
+  .aud-chip {
+    font-size: 11px; padding: 5px 11px; border-radius: 999px;
+    background: var(--surface-1); border: 1px solid var(--border);
+    color: var(--text-secondary); font-weight: 500;
+  }
+
+  /* ---------- Glass card base ---------- */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* ---------- Package picker ---------- */
+  .pkg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 22px; }
+  .pkg-tab {
+    padding: 18px 20px; border-radius: 16px;
+    background: var(--surface-1); border: 1px solid var(--border);
+    cursor: pointer; transition: transform .22s, border-color .22s, box-shadow .22s, background .22s;
+    text-align: left; position: relative; overflow: hidden;
+  }
+  .pkg-tab::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(120% 90% at 0% 0%, var(--accent-glow, transparent) 0%, transparent 55%);
+    opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  .pkg-tab:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+  .pkg-A { --accent: var(--customer); --accent-glow: var(--customer-glow); }
+  .pkg-B { --accent: var(--cafe);     --accent-glow: var(--cafe-glow); }
+  .pkg-tab.active {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-1));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
+                0 14px 40px -22px var(--accent-glow);
+  }
+  .pkg-tab.active::after { opacity: 1; }
+  .pkg-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--text-secondary);
+    margin: 0 0 12px; transition: all .22s; position: relative;
+  }
+  .pkg-icon svg { width: 21px; height: 21px; }
+  .pkg-tab.active .pkg-icon {
+    background: var(--accent); color: var(--icon-ink);
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+  .pkg-name { font-size: 15px; font-weight: 600; margin: 0 0 5px; position: relative; }
+  .pkg-meta { font-size: 12.5px; color: var(--text-secondary); margin: 0; line-height: 1.55; position: relative; }
+  .pkg-meta strong { color: var(--text-primary); font-weight: 600; }
+  .pkg-tab.active .pkg-meta strong { color: var(--accent); }
+  .pkg-badge {
+    position: absolute; top: 16px; right: 16px;
+    font-size: 10px; padding: 4px 11px; border-radius: 999px;
+    background: var(--surface-0); color: var(--text-secondary);
+    font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.04em;
+    border: 1px solid var(--border);
+  }
+  .pkg-tab.active .pkg-badge {
+    background: var(--accent); color: var(--icon-ink); border-color: transparent;
+  }
+
+  /* ---------- Slider card ---------- */
+  .slider-card { padding: 18px 22px 20px; margin: 0 0 22px; }
+  .slider-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 0 0 16px; flex-wrap: wrap; gap: 8px;
+  }
+  .slider-head .lbl {
+    font-size: 12px; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 7px;
+    text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono);
+  }
+  .slider-head .lbl svg { width: 15px; height: 15px; color: var(--cafe); }
+  .slider-head .val { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .slider-head .val small { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-left: 10px; font-family: var(--font-mono); }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%;
+    height: 8px; border-radius: 999px; margin: 6px 0 10px;
+    background: linear-gradient(90deg,
+        var(--cafe) 0%, var(--cafe) var(--fill, 17%),
+        rgba(120,150,220,0.16) var(--fill, 17%), rgba(120,150,220,0.16) 100%);
+    outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--cafe) 70%);
+    border: 2px solid #0b1120;
+    box-shadow: 0 0 0 4px rgba(157,139,255,0.18), 0 0 18px var(--cafe-glow);
+    cursor: pointer; transition: transform .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0b1120;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--cafe) 70%);
+    box-shadow: 0 0 0 4px rgba(157,139,255,0.18), 0 0 18px var(--cafe-glow);
+    cursor: pointer;
+  }
+  .slider-marks { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; align-items: center; }
+  .preset-label { font-size: 10px; color: var(--text-muted); margin-right: 2px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+  .preset-btn {
+    font-size: 12px; padding: 7px 13px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    cursor: pointer; color: var(--text-secondary); font-family: var(--font-display);
+    transition: all .16s; font-weight: 500;
+  }
+  .preset-btn:hover {
+    background: color-mix(in srgb, var(--cafe) 16%, var(--surface-2));
+    color: #fff; border-color: var(--border-strong); transform: translateY(-1px);
+    box-shadow: 0 6px 16px -8px var(--cafe-glow);
+  }
+
+  /* ---------- Section title ---------- */
+  .section-title {
+    font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.14em; margin: 30px 0 14px; font-weight: 600; font-family: var(--font-mono);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title svg { width: 15px; height: 15px; color: var(--text-secondary); }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+  /* ---------- Flow grid ---------- */
+  .flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 24px; }
+  .flow-card {
+    border-radius: 16px; padding: 16px 16px 15px; min-width: 0; position: relative; overflow: hidden;
+    background: color-mix(in srgb, var(--accent) 9%, var(--glass-2));
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .flow-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent); opacity: 0.7; box-shadow: 0 0 12px var(--accent);
+  }
+  .flow-card.c-customer { --accent: var(--customer); --accent-glow: var(--customer-glow); }
+  .flow-card.c-rwm      { --accent: var(--rwm);      --accent-glow: var(--rwm-glow); }
+  .flow-card.c-hotel    { --accent: var(--hotel);    --accent-glow: var(--hotel-glow); }
+  .flow-card.c-cafe     { --accent: var(--cafe);     --accent-glow: var(--cafe-glow); }
+  .flow-card.highlight {
+    transform: translateY(-3px) scale(1.015);
+    box-shadow: 0 0 0 1px var(--accent), 0 16px 40px -20px var(--accent-glow);
+  }
+  .who-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .who-icon {
+    width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+    background: var(--accent); color: var(--icon-ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+  .who-icon svg { width: 15px; height: 15px; }
+  .who { font-size: 10px; color: var(--accent); margin: 0; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; font-family: var(--font-mono); }
+  .amt { font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 0; letter-spacing: -0.02em; transition: all .3s; }
+  .note { font-size: 11px; color: var(--text-secondary); margin: 5px 0 0; opacity: 0.9; }
+
+  /* ---------- POS grid ---------- */
+  .pos-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin: 0 0 16px; }
+
+  .panel { padding: 18px 20px; }
+  .panel h3 {
+    font-size: 11px; margin: 0 0 14px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; font-family: var(--font-mono);
+    display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  }
+  .panel h3 .h3-left { display: inline-flex; align-items: center; gap: 8px; }
+  .panel h3 svg, .receipt-wrap h3 svg { width: 15px; height: 15px; color: var(--text-secondary); flex-shrink: 0; }
+
+  .recap .line {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; padding: 7px 0; font-variant-numeric: tabular-nums;
+  }
+  .recap .line .muted { color: var(--text-secondary); }
+  .recap .line span:last-child { font-family: var(--font-mono); }
+  .recap .credit-line {
+    background: color-mix(in srgb, var(--cafe) 14%, transparent);
+    margin: 6px -10px; padding: 8px 10px; border-radius: 9px;
+    color: var(--cafe); border: 1px solid color-mix(in srgb, var(--cafe) 22%, transparent);
+  }
+  .recap .credit-line strong { font-weight: 600; }
+  .recap .line.total {
+    border-top: 1px solid var(--border); margin-top: 10px; padding-top: 14px;
+    font-weight: 600; font-size: 17px;
+  }
+  .recap .line.total span:last-child { color: var(--hotel); }
+
+  /* ---------- Credit drawdown ---------- */
+  .credit-tag {
+    font-size: 10px; padding: 3px 9px; border-radius: 999px;
+    background: var(--surface-0); color: var(--text-muted); border: 1px solid var(--border);
+    letter-spacing: 0; text-transform: none; font-weight: 500; font-family: var(--font-mono);
+  }
+  .credit-card.empty .bar-wrap { opacity: 0.4; }
+  .bar-numbers { display: flex; justify-content: space-between; margin: 0 0 10px; font-size: 12px; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+  .applied-num { color: var(--hotel); font-weight: 600; }
+  .forfeit-num { color: var(--gold); font-weight: 600; }
+  .bar-track {
+    position: relative; height: 38px; border-radius: 11px; overflow: hidden;
+    background: var(--surface-0); border: 1px solid var(--border);
+  }
+  .bar-applied {
+    position: absolute; top: 0; left: 0; bottom: 0; width: 0%;
+    background: linear-gradient(90deg, #1d9e75, #2fe0a8);
+    box-shadow: 0 0 18px var(--hotel-glow) inset;
+    transition: width .45s cubic-bezier(.34,1.4,.64,1);
+  }
+  .bar-forfeit {
+    position: absolute; top: 0; bottom: 0; width: 0%;
+    background: linear-gradient(90deg, #d9971f, #ffc24b);
+    transition: all .45s cubic-bezier(.34,1.4,.64,1);
+  }
+  .bar-legend { display: flex; gap: 16px; margin: 14px 0 0; font-size: 11px; color: var(--text-secondary); flex-wrap: wrap; }
+  .bar-legend .item { display: flex; align-items: center; gap: 7px; }
+  .bar-legend .dot { width: 10px; height: 10px; border-radius: 3px; }
+  .dot-applied { background: var(--hotel); box-shadow: 0 0 8px var(--hotel-glow); }
+  .dot-forfeit { background: var(--gold); box-shadow: 0 0 8px var(--gold-glow); }
+  .dot-overage { background: var(--customer); box-shadow: 0 0 8px var(--customer-glow); }
+
+  .bar-overage {
+    position: relative; height: 38px; margin: 10px 0 0; border-radius: 11px;
+    background: var(--surface-0); border: 1px dashed var(--border-strong);
+    display: flex; align-items: center; padding: 0 14px; overflow: hidden;
+    font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums;
+  }
+  .bar-overage.hidden { display: none; }
+  .bar-overage .blue-strip {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 0%;
+    background: linear-gradient(90deg, #2a6fb8, #4aa6ff);
+    transition: width .45s cubic-bezier(.34,1.4,.64,1);
+  }
+  .bar-overage .overage-text { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; }
+  .bar-overage .overage-text svg { width: 13px; height: 13px; }
+  .bar-overage.full .overage-text { color: #fff; }
+  .bar-overage strong { color: #fff; font-weight: 600; }
+
+  /* ---------- Receipt section ---------- */
+  .receipt-section { margin: 16px 0 0; display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  .receipt-wrap { padding: 18px 20px; position: relative; }
+
+  .state-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; padding: 4px 11px; border-radius: 999px;
+    font-family: var(--font-mono); letter-spacing: 0.03em; font-weight: 600; text-transform: none;
+  }
+  .state-pill svg { width: 12px; height: 12px; }
+  .state-CLOSED_PAID { background: color-mix(in srgb, var(--hotel) 22%, transparent); color: var(--hotel); border: 1px solid color-mix(in srgb, var(--hotel) 40%, transparent); }
+  .state-CLOSED_FREE { background: color-mix(in srgb, var(--gold) 22%, transparent);  color: var(--gold);  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+  .state-VOID        { background: rgba(130,145,180,0.18); color: #aab6d6; border: 1px solid rgba(130,145,180,0.3); }
+
+  .receipt {
+    background: var(--receipt-paper); color: var(--receipt-ink);
+    border-radius: 10px 10px 5px 5px; padding: 18px 18px 6px;
+    min-height: 248px; position: relative; transition: all .25s;
+    box-shadow: 0 14px 36px -20px rgba(0,0,0,0.8);
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent 100%);
+            mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent 100%);
+  }
+  .receipt::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 14px;
+    background-image: linear-gradient(135deg, transparent 33%, var(--receipt-paper) 33%, var(--receipt-paper) 66%, transparent 66%);
+    background-size: 14px 14px;
+  }
+  .receipt.suppressed {
+    background: repeating-linear-gradient(45deg, rgba(180,120,20,0.08), rgba(180,120,20,0.08) 8px, transparent 8px, transparent 16px), var(--receipt-supp);
+    color: var(--receipt-supp-ink);
+  }
+  .receipt pre { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.65; margin: 0; white-space: pre; overflow-x: auto; color: inherit; }
+  .suppressed-banner { text-align: center; padding: 30px 8px 18px; }
+  .suppressed-banner .icon { color: #c4881a; margin: 0 auto 12px; width: 40px; height: 40px; }
+  .suppressed-banner .icon svg { width: 40px; height: 40px; }
+  .suppressed-banner .head { font-size: 14.5px; font-weight: 600; color: inherit; margin: 0 0 6px; }
+  .suppressed-banner .body { font-size: 12px; color: inherit; opacity: 0.88; margin: 0; line-height: 1.6; }
+  .suppressed-banner .body strong { font-weight: 600; }
+
+  /* ---------- Outcome panel ---------- */
+  .outcome {
+    border-radius: 18px; padding: 18px 20px; transition: all .3s;
+    display: flex; gap: 16px; align-items: flex-start; position: relative; overflow: hidden;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .outcome::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 100% at 0% 0%, var(--o-glow), transparent 60%); pointer-events: none; }
+  .outcome.win     { --o: var(--hotel); --o-glow: rgba(47,224,168,0.14); background: color-mix(in srgb, var(--hotel) 8%, var(--glass)); border: 1px solid color-mix(in srgb, var(--hotel) 32%, transparent); }
+  .outcome.warm    { --o: var(--gold);  --o-glow: rgba(255,194,75,0.14);  background: color-mix(in srgb, var(--gold) 8%, var(--glass));  border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent); }
+  .outcome.neutral { --o: var(--customer); --o-glow: rgba(74,166,255,0.14); background: color-mix(in srgb, var(--customer) 8%, var(--glass)); border: 1px solid color-mix(in srgb, var(--customer) 32%, transparent); }
+  .outcome-icon {
+    width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--o); color: var(--icon-ink); box-shadow: 0 0 20px var(--o-glow); position: relative;
+  }
+  .outcome-icon svg { width: 23px; height: 23px; }
+  .outcome-body { position: relative; }
+  .outcome-body h4 { font-size: 14.5px; margin: 0 0 5px; font-weight: 600; color: var(--o); }
+  .outcome-body p { font-size: 13px; margin: 0; line-height: 1.6; color: var(--text-primary); }
+  .outcome-body p strong { font-weight: 600; }
+
+  /* ---------- Animations ---------- */
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.09); } 100% { transform: scale(1); } }
+  .pop { animation: pop .32s ease-out; }
+
+  @media (max-width: 640px) {
+    .flow-grid { grid-template-columns: 1fr 1fr; }
+    .pos-grid, .receipt-section, .pkg-row { grid-template-columns: 1fr; }
+    .slider-head .val { font-size: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h2 class="sr-only">Interactive explainer for Hotel NEO+ Penang's Remote Work Malaysia coworking packages. Pick a package, adjust the bill, and watch the money flow, credit drawdown, receipt and outcome update live.</h2>
+
+  <header class="page-head">
+    <div class="head-top">
+      <span class="eyebrow"><span class="pulse"></span>RWM × Hotel NEO+ Penang · live ledger</span>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Switch light / dark mode">
+        <span class="tt-icon" id="tt-icon"></span>
+        <span class="tt-label" id="tt-label">Light</span>
+      </button>
+    </div>
+    <h1>Where every ringgit ends up</h1>
+    <p>Pick a coworking package, drag the cafe bill, and watch the money flow, the RM 25 credit drawdown, the printed receipt and the final outcome update in real time. Same numbers every team works from.</p>
+    <div class="audience">
+      <span class="aud-label">Built for</span>
+      <span class="aud-chip">Sales &amp; F&amp;B</span>
+      <span class="aud-chip">Front Office</span>
+      <span class="aud-chip">Finance</span>
+      <span class="aud-chip">IT</span>
+      <span class="aud-chip">SENTEC dev</span>
+    </div>
+  </header>
+
+
+  <!-- Package picker -->
+  <div class="pkg-row" role="tablist">
+    <div class="pkg-tab pkg-A active" role="tab" id="tab-A" onclick="setPkg('A')">
+      <div class="pkg-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+      </div>
+      <p class="pkg-name">Package A — access only</p>
+      <p class="pkg-meta">Customer pays RWM <strong>RM 40</strong>. No F&amp;B credit.</p>
+      <span class="pkg-badge">no credit</span>
+    </div>
+    <div class="pkg-tab pkg-B" role="tab" id="tab-B" onclick="setPkg('B')">
+      <div class="pkg-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h12Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/></svg>
+      </div>
+      <p class="pkg-name">Package B — access + F&amp;B</p>
+      <p class="pkg-meta">Customer pays RWM <strong>RM 55</strong>. Gets <strong>RM 25</strong> cafe credit.</p>
+      <span class="pkg-badge">+RM 25</span>
+    </div>
+  </div>
+
+  <!-- Slider -->
+  <div class="card slider-card">
+    <div class="slider-head">
+      <span class="lbl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h12Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/></svg>
+        Cafe bill (pre-tax)
+      </span>
+      <span class="val" id="bill-out">RM 17<small>+ 8% SST = RM 18.36</small></span>
+    </div>
+    <input type="range" id="bill" min="0" max="100" step="1" value="17" oninput="render()" />
+    <div class="slider-marks"><span>RM 0</span><span>RM 25</span><span>RM 50</span><span>RM 75</span><span>RM 100</span></div>
+    <div class="preset-row">
+      <span class="preset-label">quick try</span>
+      <button class="preset-btn" onclick="setBill(0)">no order</button>
+      <button class="preset-btn" onclick="setBill(17)">RM 17 light</button>
+      <button class="preset-btn" onclick="setBill(23)">RM 23 at the line</button>
+      <button class="preset-btn" onclick="setBill(24)">RM 24 just over</button>
+      <button class="preset-btn" onclick="setBill(54)">RM 54 full lunch</button>
+    </div>
+  </div>
+
+  <!-- Money flow -->
+  <p class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+    Money flow — where every ringgit ends up
+  </p>
+  <div class="flow-grid">
+    <div class="flow-card c-customer" id="fc-1">
+      <div class="who-row">
+        <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+        <p class="who">Customer paid</p>
+      </div>
+      <p class="amt" id="paid-rwm">RM 40</p>
+      <p class="note" id="paid-rwm-sub">to RWM platform</p>
+    </div>
+    <div class="flow-card c-rwm" id="fc-2">
+      <div class="who-row">
+        <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/></svg></span>
+        <p class="who">RWM keeps</p>
+      </div>
+      <p class="amt" id="rwm-cut">RM 12</p>
+      <p class="note">30% commission</p>
+    </div>
+    <div class="flow-card c-hotel" id="fc-3">
+      <div class="who-row">
+        <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2M15 7v0M15 11v0M15 15v0"/></svg></span>
+        <p class="who">Hotel gets</p>
+      </div>
+      <p class="amt" id="hotel-net">RM 28</p>
+      <p class="note">monthly payout</p>
+    </div>
+    <div class="flow-card c-cafe" id="fc-4">
+      <div class="who-row">
+        <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12v0M18 12v0"/></svg></span>
+        <p class="who">Guest pays cafe</p>
+      </div>
+      <p class="amt" id="guest-pays">RM 18.36</p>
+      <p class="note" id="guest-pays-sub">100% to Art &amp; Soul</p>
+    </div>
+  </div>
+
+  <!-- POS + credit -->
+  <div class="pos-grid">
+    <div class="card panel recap">
+      <h3><span class="h3-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>POS computation</span></h3>
+      <div class="line"><span class="muted">F&amp;B subtotal</span><span id="r-sub">RM 17.00</span></div>
+      <div class="line"><span class="muted">SST 8%</span><span id="r-sst">RM 1.36</span></div>
+      <div class="line"><span class="muted">Bill total</span><span id="r-bill">RM 18.36</span></div>
+      <div class="line credit-line" id="credit-line-row"><span><strong>RWM F&amp;B credit</strong></span><span id="r-credit"><strong>−RM 0.00</strong></span></div>
+      <div class="line total"><span>To pay</span><span id="r-due">RM 18.36</span></div>
+    </div>
+
+    <div class="card panel credit-card empty" id="credit-card">
+      <h3><span class="h3-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>RM 25 credit drawdown</span><span class="credit-tag" id="credit-tag">no credit on package A</span></h3>
+      <div class="bar-wrap">
+        <div class="bar-numbers">
+          <span class="applied-num"><span id="applied-amt">RM 0.00</span> applied</span>
+          <span class="forfeit-num"><span id="forfeit-amt">RM 0.00</span> hotel keeps</span>
+        </div>
+        <div class="bar-track" id="bar-track">
+          <div class="bar-applied" id="bar-applied" style="width:0%"></div>
+          <div class="bar-forfeit" id="bar-forfeit" style="left:0%;width:0%"></div>
+        </div>
+        <div class="bar-overage hidden" id="bar-overage">
+          <div class="blue-strip" id="overage-strip" style="width:0%"></div>
+          <span class="overage-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>Plus <strong id="overage-amt">RM 0.00</strong> overage — guest pays direct</span>
+        </div>
+        <div class="bar-legend">
+          <span class="item"><span class="dot dot-applied"></span>Applied to bill</span>
+          <span class="item"><span class="dot dot-forfeit"></span>Forfeited → hotel keeps</span>
+          <span class="item"><span class="dot dot-overage"></span>Guest pays direct</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt + outcome -->
+  <div class="receipt-section">
+    <div class="card receipt-wrap">
+      <h3>
+        <span class="h3-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="7" rx="1"/><path d="M6 16h12v5H6z"/></svg>Receipt printer</span>
+        <span id="state-badge" class="state-pill state-CLOSED_PAID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>CLOSED_PAID</span>
+      </h3>
+      <div class="receipt" id="receipt"><pre id="receipt-content"></pre></div>
+    </div>
+
+    <div class="outcome win" id="outcome">
+      <div class="outcome-icon" id="outcome-icon"></div>
+      <div class="outcome-body">
+        <h4 id="outcome-head">Standard cafe sale</h4>
+        <p id="outcome-body">Guest pays the full bill. Standard receipt prints. Every ringgit of this overage goes to Art &amp; Soul.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---- inline SVG icon set (no external deps) ---- */
+const ICON = {
+  check:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>',
+  gift:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8S10 3 7.5 3 5 7 5 8M12 8s2-5 4.5-5S19 7 19 8"/></svg>',
+  x:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  chair:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6M19 11V5a2 2 0 0 0-2-2h-2"/><path d="M3 11h18l-1 5H4l-1-5ZM6 16v5M18 16v5"/></svg>',
+  wink:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M14 9h2"/></svg>',
+  receipt:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18l2-1 2 1 2-1 2 1 2-1 2 1V3l-2 1-2-1-2 1-2-1-2 1-2-1Z"/><path d="M9 8h6M9 12h6"/></svg>',
+  receiptOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18l2-1 2 1 2-1 2 1 2-1 2 1V8"/><path d="M9 8h3"/><path d="m3 3 18 18"/></svg>',
+  trending: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>',
+  sun:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6.5 6.5 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+};
+
+/* ---- theme toggle (in-memory; artifacts can't use localStorage) ---- */
+let theme = 'dark';
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  const next = theme === 'dark' ? 'light' : 'dark';
+  document.getElementById('tt-icon').innerHTML = theme === 'dark' ? ICON.sun : ICON.moon;
+  document.getElementById('tt-label').textContent = next.charAt(0).toUpperCase() + next.slice(1);
+}
+function toggleTheme() { theme = (theme === 'dark') ? 'light' : 'dark'; applyTheme(); }
+
+
+const PKG = {
+  A: { rwm_paid: 40, hotel_net: 28,   rwm_cut: 12,   credit: 0,  desc: 'day pass only' },
+  B: { rwm_paid: 55, hotel_net: 38.5, rwm_cut: 16.5, credit: 25, desc: 'day pass + RM25 F&B' }
+};
+const SST = 0.08;
+let pkg = 'A';
+let prevDue = null;
+
+function setPkg(p) {
+  pkg = p;
+  document.getElementById('tab-A').classList.toggle('active', p === 'A');
+  document.getElementById('tab-B').classList.toggle('active', p === 'B');
+  render();
+}
+function setBill(v) { document.getElementById('bill').value = v; render(); }
+function r2(n) { return Math.round(n * 100) / 100; }
+function fmt(n) { return 'RM ' + n.toFixed(2); }
+function popEl(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+
+function render() {
+  const cfg = PKG[pkg];
+  const billEl = document.getElementById('bill');
+  const subtotal = +billEl.value;
+  const sst = r2(subtotal * SST);
+  const bill_total = r2(subtotal + sst);
+  const credit_avail = cfg.credit;
+  const credit_applied = r2(Math.min(credit_avail, bill_total));
+  const credit_forfeit = r2(credit_avail - credit_applied);
+  const due = r2(bill_total - credit_applied);
+
+  // slider fill
+  billEl.style.setProperty('--fill', (subtotal / 100 * 100) + '%');
+
+  let state;
+  if (subtotal === 0) state = 'VOID';
+  else if (due === 0 && pkg === 'B') state = 'CLOSED_FREE';
+  else state = 'CLOSED_PAID';
+
+  document.getElementById('bill-out').innerHTML =
+    'RM ' + subtotal + '<small>+ 8% SST = ' + fmt(bill_total) + '</small>';
+
+  document.getElementById('paid-rwm').textContent = 'RM ' + cfg.rwm_paid;
+  document.getElementById('paid-rwm-sub').textContent = 'for ' + cfg.desc;
+  document.getElementById('rwm-cut').textContent = 'RM ' + cfg.rwm_cut;
+  document.getElementById('hotel-net').textContent = 'RM ' + cfg.hotel_net;
+  document.getElementById('guest-pays').textContent = fmt(due);
+  document.getElementById('guest-pays-sub').textContent =
+    due > 0 ? '100% to Art & Soul' : 'nothing collected';
+
+  document.getElementById('fc-4').classList.toggle('highlight', due > 0);
+
+  if (prevDue !== null && prevDue !== due) popEl('guest-pays');
+  prevDue = due;
+
+  document.getElementById('r-sub').textContent = fmt(subtotal);
+  document.getElementById('r-sst').textContent = fmt(sst);
+  document.getElementById('r-bill').textContent = fmt(bill_total);
+  document.getElementById('r-credit').innerHTML = '<strong>−' + fmt(credit_applied) + '</strong>';
+  document.getElementById('r-due').textContent = fmt(due);
+  document.getElementById('credit-line-row').style.display = (pkg === 'A') ? 'none' : 'flex';
+
+  const card = document.getElementById('credit-card');
+  const applied = document.getElementById('bar-applied');
+  const forfeit = document.getElementById('bar-forfeit');
+  const overage = document.getElementById('bar-overage');
+  const overageStrip = document.getElementById('overage-strip');
+  document.getElementById('applied-amt').textContent = fmt(credit_applied);
+  document.getElementById('forfeit-amt').textContent = fmt(credit_forfeit);
+
+  if (pkg === 'A') {
+    card.classList.add('empty');
+    document.getElementById('credit-tag').textContent = 'no credit on package A';
+    applied.style.width = '0%'; forfeit.style.width = '0%';
+    overage.classList.add('hidden');
+  } else {
+    card.classList.remove('empty');
+    const totalCap = 25;
+    const appliedPct = (credit_applied / totalCap) * 100;
+    const forfeitPct = (credit_forfeit / totalCap) * 100;
+    applied.style.width = appliedPct + '%';
+    forfeit.style.left = appliedPct + '%';
+    forfeit.style.width = forfeitPct + '%';
+    document.getElementById('credit-tag').textContent =
+      credit_forfeit > 0 ? 'forfeit: ' + fmt(credit_forfeit) :
+      due > 0 ? 'maxed out + overage' :
+      'used: ' + fmt(credit_applied);
+
+    if (due > 0) {
+      overage.classList.remove('hidden');
+      const overagePct = Math.min((due / 50) * 100, 100);
+      overageStrip.style.width = overagePct + '%';
+      overage.classList.toggle('full', overagePct > 70);
+      document.getElementById('overage-amt').textContent = fmt(due);
+    } else {
+      overage.classList.add('hidden');
+    }
+  }
+
+  const badge = document.getElementById('state-badge');
+  const icons = { CLOSED_PAID: ICON.check, CLOSED_FREE: ICON.gift, VOID: ICON.x };
+  badge.innerHTML = icons[state] + state;
+  badge.className = 'state-pill state-' + state;
+
+  const receipt = document.getElementById('receipt');
+  const print = (due > 0) && (subtotal > 0);
+
+  if (subtotal === 0) {
+    receipt.classList.add('suppressed');
+    const forfText = (pkg === 'B') ? ' The full <strong>RM 25</strong> credit is forfeited and stays with the hotel.' : '';
+    receipt.innerHTML =
+      '<div class="suppressed-banner"><div class="icon">' + ICON.receiptOff + '</div>' +
+      '<p class="head">Ticket voided — nothing ordered</p>' +
+      '<p class="body">Guest used the seat and Wi-Fi but did not order anything. POS marks state <strong>VOID</strong>.' + forfText + '</p></div>';
+  } else if (!print) {
+    receipt.classList.add('suppressed');
+    receipt.innerHTML =
+      '<div class="suppressed-banner"><div class="icon">' + ICON.receiptOff + '</div>' +
+      '<p class="head">No receipt printed</p>' +
+      '<p class="body">Bill of <strong>' + fmt(bill_total) + '</strong> fully covered by the RM 25 credit. ' +
+      'Per GM rule "receipt only shows difference", nothing is printed. ' +
+      'Hotel keeps the <strong>' + fmt(credit_forfeit) + '</strong> unused credit.</p></div>';
+  } else {
+    receipt.classList.remove('suppressed');
+    receipt.innerHTML = '<pre id="receipt-content"></pre>';
+    const c = document.getElementById('receipt-content');
+    const pad = (s, n) => s.padEnd(n);
+    const padNum = (n) => fmt(n).padStart(10);
+    const padNeg = (n) => ('−' + fmt(n)).padStart(10);
+    let lines = [];
+    lines.push('   HOTEL NEO+ PENANG');
+    lines.push('    ART & SOUL CAFE');
+    lines.push('  RWM ' + (pkg === 'A' ? 'Day Pass' : 'Day Pass + F&B'));
+    lines.push('  ' + '-'.repeat(28));
+    lines.push('  ' + pad('Subtotal (F&B)', 18) + padNum(subtotal));
+    lines.push('  ' + pad('SST 8%', 18) + padNum(sst));
+    lines.push('  ' + '-'.repeat(28));
+    lines.push('  ' + pad('Bill total', 18) + padNum(bill_total));
+    if (credit_applied > 0) lines.push('  ' + pad('RWM F&B Credit', 18) + padNeg(credit_applied));
+    lines.push('  ' + '='.repeat(28));
+    lines.push('  ' + pad('TO PAY', 18) + padNum(due));
+    lines.push('  ' + '='.repeat(28));
+    c.textContent = lines.join('\n');
+  }
+
+  const outcome = document.getElementById('outcome');
+  const outIcon = document.getElementById('outcome-icon');
+  const outHead = document.getElementById('outcome-head');
+  const outBody = document.getElementById('outcome-body');
+  outcome.classList.remove('win', 'warm', 'neutral');
+
+  if (state === 'VOID') {
+    outcome.classList.add(pkg === 'B' ? 'win' : 'neutral');
+    outIcon.innerHTML = pkg === 'B' ? ICON.wink : ICON.chair;
+    if (pkg === 'A') {
+      outHead.textContent = 'Quiet visit, hotel earns RM 28';
+      outBody.innerHTML = 'No items ordered, but hotel still gets <strong>RM 28</strong> net from RWM. No cafe revenue, no receipt.';
+    } else {
+      outHead.textContent = 'Quietest win possible';
+      outBody.innerHTML = 'No items ordered. Hotel gets <strong>RM 38.50</strong> from RWM AND keeps the entire <strong>RM 25</strong> credit allocation. Best margin case.';
+    }
+  } else if (state === 'CLOSED_FREE') {
+    outcome.classList.add('warm');
+    outIcon.innerHTML = ICON.gift;
+    outHead.textContent = 'Free for guest, quiet win for hotel';
+    outBody.innerHTML = 'Bill <strong>' + fmt(bill_total) + '</strong> sits under the RM 25 credit. Guest walks out paying zero, no receipt. Hotel keeps the unused <strong>' + fmt(credit_forfeit) + '</strong>.';
+  } else if (pkg === 'A') {
+    outcome.classList.add('neutral');
+    outIcon.innerHTML = ICON.receipt;
+    outHead.textContent = 'Standard cafe sale';
+    outBody.innerHTML = 'Guest pays <strong>' + fmt(due) + '</strong>. Every ringgit goes to Art &amp; Soul — RWM has no claim on cafe spend.';
+  } else {
+    outcome.classList.add('win');
+    outIcon.innerHTML = ICON.trending;
+    outHead.textContent = 'Best case — overage is pure cafe revenue';
+    outBody.innerHTML = 'Bill <strong>' + fmt(bill_total) + '</strong> exceeds the credit. Guest pays the <strong>' + fmt(due) + '</strong> difference, <strong>100% to Art &amp; Soul</strong>, zero RWM commission.';
+  }
+}
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
