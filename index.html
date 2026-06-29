@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RWM × Hotel NEO+ — Money Flow Explainer</title>
+<title>RWM × Hotel NEO+ — Money Flow &amp; Package Neo</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
@@ -172,7 +172,7 @@
   }
 
   /* ---------- Package picker ---------- */
-  .pkg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 22px; }
+  .pkg-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 0 0 22px; }
   .pkg-tab {
     padding: 18px 20px; border-radius: 16px;
     background: var(--surface-1); border: 1px solid var(--border);
@@ -187,6 +187,7 @@
   .pkg-tab:hover { transform: translateY(-3px); border-color: var(--border-strong); }
   .pkg-A { --accent: var(--customer); --accent-glow: var(--customer-glow); }
   .pkg-B { --accent: var(--cafe);     --accent-glow: var(--cafe-glow); }
+  .pkg-Neo { --accent: var(--hotel);  --accent-glow: var(--hotel-glow); }
   .pkg-tab.active {
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
     background: color-mix(in srgb, var(--accent) 10%, var(--surface-1));
@@ -432,7 +433,176 @@
   .suppressed-banner .body { font-size: 12px; color: inherit; opacity: 0.88; margin: 0; line-height: 1.6; }
   .suppressed-banner .body strong { font-weight: 600; }
 
-  /* ---------- Outcome panel ---------- */
+  /* ---------- Package Neo sections ---------- */
+  .neo-only { display: none; }
+  .ab-only { display: block; }
+  .neo-active .neo-only { display: block; }
+  .neo-active .ab-only { display: none; }
+
+  .neo-status {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    border-radius: 14px; margin: 0 0 10px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .neo-status.ns-live {
+    background: color-mix(in srgb, var(--hotel) 10%, var(--glass));
+    border: 1px solid color-mix(in srgb, var(--hotel) 30%, transparent);
+  }
+  .neo-status.ns-hold {
+    background: color-mix(in srgb, var(--gold) 6%, var(--glass));
+    border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent); opacity: .6;
+  }
+  .neo-status .ns-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .neo-status.ns-live .ns-dot { background: var(--hotel); box-shadow: 0 0 10px var(--hotel-glow); animation: pulse 2s ease-in-out infinite; }
+  .neo-status.ns-hold .ns-dot { background: var(--gold); box-shadow: 0 0 8px var(--gold-glow); }
+  .neo-status .ns-text { flex: 1; font-size: 13px; font-weight: 600; }
+  .neo-status.ns-live .ns-text { color: var(--hotel); }
+  .neo-status.ns-hold .ns-text { color: var(--gold); }
+  .neo-status .ns-price { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+  .neo-status.ns-live .ns-price { color: var(--hotel); }
+  .neo-status.ns-hold .ns-price { color: var(--gold); text-decoration: line-through; opacity: .7; }
+  .neo-status .ns-badge {
+    font-size: 9px; padding: 4px 10px; border-radius: 999px;
+    font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.06em;
+  }
+  .neo-status.ns-live .ns-badge { background: color-mix(in srgb, var(--hotel) 22%, transparent); color: var(--hotel); }
+  .neo-status.ns-hold .ns-badge { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--gold); }
+
+  .neo-includes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 22px; }
+  .neo-inc {
+    padding: 14px; border-radius: 14px; text-align: center;
+    background: var(--glass-2); border: 1px solid var(--border);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .neo-inc .ni-icon { width: 34px; height: 34px; margin: 0 auto 8px; color: var(--hotel); }
+  .neo-inc .ni-icon svg { width: 28px; height: 28px; }
+  .neo-inc .ni-name { font-size: 12px; font-weight: 600; margin: 0; }
+  .neo-inc .ni-note { font-size: 10px; color: var(--text-muted); margin: 3px 0 0; }
+
+  .neo-journey {
+    position: relative; padding: 0 0 0 32px; margin: 0 0 22px;
+  }
+  .neo-journey::before {
+    content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 2px;
+    background: linear-gradient(180deg, var(--customer), var(--hotel), var(--cafe), var(--gold));
+    border-radius: 2px;
+  }
+  .nj-step {
+    position: relative; padding: 12px 16px; margin: 0 0 8px; border-radius: 14px;
+    background: var(--glass-2); border: 1px solid var(--border);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .nj-step:last-child { margin: 0; }
+  .nj-dot {
+    position: absolute; left: -25px; top: 16px;
+    width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid;
+  }
+  .nj-dot.jd-1 { border-color: var(--customer); background: color-mix(in srgb, var(--customer) 30%, var(--bg-0)); }
+  .nj-dot.jd-2 { border-color: var(--hotel);    background: color-mix(in srgb, var(--hotel) 30%, var(--bg-0)); }
+  .nj-dot.jd-3 { border-color: var(--cafe);     background: color-mix(in srgb, var(--cafe) 30%, var(--bg-0)); }
+  .nj-dot.jd-4 { border-color: var(--gold);     background: color-mix(in srgb, var(--gold) 30%, var(--bg-0)); }
+  .nj-who {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    font-family: var(--font-mono); font-weight: 600; margin: 0 0 3px;
+  }
+  .nj-who.jw-1 { color: var(--customer); }
+  .nj-who.jw-2 { color: var(--hotel); }
+  .nj-who.jw-3 { color: var(--cafe); }
+  .nj-who.jw-4 { color: var(--gold); }
+  .nj-title { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+  .nj-desc { font-size: 11.5px; color: var(--text-secondary); margin: 0; line-height: 1.5; }
+
+  .neo-rules { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 0 0 22px; }
+  .neo-rule {
+    padding: 14px 16px; border-radius: 14px;
+    background: var(--glass-2); border: 1px solid var(--border);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .neo-rule .nr-icon { width: 22px; height: 22px; margin: 0 0 8px; color: var(--text-secondary); }
+  .neo-rule .nr-icon svg { width: 22px; height: 22px; }
+  .neo-rule .nr-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); font-weight: 500; margin: 0 0 3px; }
+  .neo-rule .nr-value { font-size: 14px; font-weight: 600; margin: 0; }
+
+  /* ---------- Revenue simulator v2 ---------- */
+  .rev-sim { padding: 22px; border-radius: 18px; margin: 0 0 22px; }
+  .rev-sim h3 {
+    font-size: 11px; margin: 0 0 18px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; font-family: var(--font-mono);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .rev-sim h3 svg { width: 15px; height: 15px; color: var(--text-secondary); }
+  .sim-row { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+  .sim-row label { font-size: 12px; color: var(--text-secondary); min-width: 130px; font-family: var(--font-mono); }
+  .sim-row .sim-val {
+    min-width: 50px; text-align: right; font-size: 15px; font-weight: 600;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  }
+  .sim-divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .sim-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 18px; }
+  .sim-box {
+    padding: 16px; border-radius: 14px; position: relative; overflow: hidden;
+    background: color-mix(in srgb, var(--sb-accent) 9%, var(--glass-2));
+    border: 1px solid color-mix(in srgb, var(--sb-accent) 22%, transparent);
+  }
+  .sim-box::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--sb-accent); opacity: 0.7; box-shadow: 0 0 12px var(--sb-accent);
+  }
+  .sim-box .sb-label {
+    font-size: 10px; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.1em; font-family: var(--font-mono); font-weight: 500; margin: 0 0 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sim-box .sb-label .sb-tag {
+    font-size: 9px; padding: 2px 7px; border-radius: 999px;
+    background: color-mix(in srgb, var(--sb-accent) 20%, transparent);
+    color: var(--sb-accent); letter-spacing: 0.04em;
+  }
+  .sim-box .sb-amount { font-size: 24px; font-weight: 600; margin: 0 0 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .sim-box .sb-sub { font-size: 11px; color: var(--text-secondary); margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .sim-box .sb-sub strong { color: var(--text-primary); font-weight: 600; }
+  .sim-box.sb-booking  { --sb-accent: var(--customer); }
+  .sim-box.sb-comm     { --sb-accent: var(--rwm); }
+  .sim-box.sb-hotel    { --sb-accent: var(--hotel); }
+  .sim-box.sb-fnb      { --sb-accent: var(--cafe); }
+
+  .sim-total-bar {
+    position: relative; border-radius: 14px; overflow: hidden;
+    padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;
+    background: color-mix(in srgb, var(--hotel) 12%, var(--glass));
+    border: 1px solid color-mix(in srgb, var(--hotel) 30%, transparent);
+  }
+  .sim-total-bar::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(120% 100% at 0% 0%, var(--hotel-glow), transparent 60%);
+    pointer-events: none;
+  }
+  .sim-total-bar .stb-label { font-size: 11px; color: var(--hotel); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); font-weight: 600; position: relative; }
+  .sim-total-bar .stb-amount { font-size: 28px; font-weight: 700; color: var(--hotel); position: relative; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .sim-total-bar .stb-sub { font-size: 11px; color: var(--text-secondary); position: relative; }
+
+  .sim-waterfall { display: flex; align-items: flex-end; gap: 3px; height: 80px; margin: 16px 0 6px; }
+  .sim-wf-bar {
+    flex: 1; border-radius: 6px 6px 0 0; min-height: 4px;
+    transition: height .4s cubic-bezier(.34,1.4,.64,1);
+    position: relative;
+  }
+  .sim-wf-bar.wf-book { background: linear-gradient(180deg, #4aa6ff, #2a7fd0); }
+  .sim-wf-bar.wf-comm { background: linear-gradient(180deg, #ff5d8f, #cc3a6a); }
+  .sim-wf-bar.wf-hotel { background: linear-gradient(180deg, #2fe0a8, #1aaa7c); }
+  .sim-wf-bar.wf-fnb  { background: linear-gradient(180deg, #9d8bff, #7465cc); }
+  .sim-wf-labels { display: flex; gap: 3px; font-size: 9px; color: var(--text-muted); font-family: var(--font-mono); text-align: center; }
+  .sim-wf-labels span { flex: 1; }
+
+  .sim-callout {
+    margin: 16px 0 0; padding: 14px 18px; border-radius: 12px; font-size: 12px; line-height: 1.6;
+    display: flex; align-items: flex-start; gap: 10px;
+    background: color-mix(in srgb, var(--customer) 6%, var(--glass));
+    border: 1px solid color-mix(in srgb, var(--customer) 18%, transparent);
+    color: var(--text-primary);
+  }
+  .sim-callout svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; color: var(--customer); }
+  .sim-callout strong { font-weight: 600; }
   .outcome {
     border-radius: 18px; padding: 18px 20px; transition: all .3s;
     display: flex; gap: 16px; align-items: flex-start; position: relative; overflow: hidden;
@@ -457,10 +627,17 @@
   @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.09); } 100% { transform: scale(1); } }
   .pop { animation: pop .32s ease-out; }
 
+  @media (max-width: 800px) {
+    .pkg-row { grid-template-columns: 1fr; }
+    .neo-includes { grid-template-columns: 1fr 1fr; }
+    .neo-rules { grid-template-columns: 1fr; }
+    .sim-breakdown { grid-template-columns: 1fr; }
+  }
   @media (max-width: 640px) {
     .flow-grid { grid-template-columns: 1fr 1fr; }
-    .pos-grid, .receipt-section, .pkg-row { grid-template-columns: 1fr; }
+    .pos-grid, .receipt-section { grid-template-columns: 1fr; }
     .slider-head .val { font-size: 24px; }
+    .neo-includes { grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -511,7 +688,259 @@
       <p class="pkg-meta">Customer pays RWM <strong>RM 55</strong>. Gets <strong>RM 25</strong> cafe credit.</p>
       <span class="pkg-badge">+RM 25</span>
     </div>
+    <div class="pkg-tab pkg-Neo" role="tab" id="tab-Neo" onclick="setPkg('Neo')">
+      <div class="pkg-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2M15 7v0M15 11v0M15 15v0"/></svg>
+      </div>
+      <p class="pkg-name">Package Neo — proposed</p>
+      <p class="pkg-meta">Access only <strong>RM 40</strong>. F&amp;B paid direct. <strong>Confirmed June 2026.</strong></p>
+      <span class="pkg-badge">CONFIRMED</span>
+    </div>
   </div>
+
+  <!-- ========== NEO CONTENT (shown when Package Neo selected) ========== -->
+  <div class="neo-only">
+
+    <!-- Status strips -->
+    <div class="neo-status ns-live">
+      <span class="ns-dot"></span>
+      <span class="ns-text">Package A — access only</span>
+      <span class="ns-price">RM 40.00 nett / pax / day</span>
+      <span class="ns-badge">LIVE</span>
+    </div>
+    <div class="neo-status ns-hold">
+      <span class="ns-dot"></span>
+      <span class="ns-text">Package B — access + RM 25 F&amp;B credit</span>
+      <span class="ns-price">RM 55.00</span>
+      <span class="ns-badge">ON HOLD</span>
+    </div>
+
+    <!-- What's included -->
+    <p class="section-title" style="margin-top:26px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+      Included with day pass
+    </p>
+    <div class="neo-includes">
+      <div class="neo-inc">
+        <div class="ni-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></div>
+        <p class="ni-name">Wi-Fi 100 Mbps</p>
+        <p class="ni-note">Best effort</p>
+      </div>
+      <div class="neo-inc">
+        <div class="ni-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <p class="ni-name">Electricity</p>
+        <p class="ni-note">Power outlets</p>
+      </div>
+      <div class="neo-inc">
+        <div class="ni-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h12Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/></svg></div>
+        <p class="ni-name">Coffee</p>
+        <p class="ni-note">Complimentary</p>
+      </div>
+      <div class="neo-inc">
+        <div class="ni-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6M6 20V10M18 20V4"/></svg></div>
+        <p class="ni-name">Drinking water</p>
+        <p class="ni-note">Free flow</p>
+      </div>
+    </div>
+
+    <!-- Guest journey -->
+    <p class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      Guest journey — who does what
+    </p>
+    <div class="neo-journey">
+      <div class="nj-step">
+        <span class="nj-dot jd-1"></span>
+        <p class="nj-who jw-1">Guest</p>
+        <p class="nj-title">Books day pass on remotework.com.my</p>
+        <p class="nj-desc">Receives a unique QR code after booking.</p>
+      </div>
+      <div class="nj-step">
+        <span class="nj-dot jd-2"></span>
+        <p class="nj-who jw-2">Front office</p>
+        <p class="nj-title">Checks guest in &amp; guides to Art &amp; Soul Cafe</p>
+        <p class="nj-desc">Scans QR code with phone. Validates booking via live link from RWM. Directs guest to Level 1.</p>
+      </div>
+      <div class="nj-step">
+        <span class="nj-dot jd-3"></span>
+        <p class="nj-who jw-3">Art &amp; Soul Cafe</p>
+        <p class="nj-title">Guest works from the cafe · 12 noon – 9 PM</p>
+        <p class="nj-desc">Wi-Fi, electricity, coffee and water included. Can go in and out freely within operating hours.</p>
+      </div>
+      <div class="nj-step">
+        <span class="nj-dot jd-3"></span>
+        <p class="nj-who jw-3">F&amp;B — pay directly</p>
+        <p class="nj-title">If they want anything else — they pay the cafe</p>
+        <p class="nj-desc">Any food or drink beyond included coffee/water is paid directly to Art &amp; Soul. Normal order, normal bill, normal receipt. 100% cafe revenue, zero RWM commission.</p>
+      </div>
+      <div class="nj-step">
+        <span class="nj-dot jd-4"></span>
+        <p class="nj-who jw-4">Parking</p>
+        <p class="nj-title">RM 6 flat rate — validated at Front Office</p>
+        <p class="nj-desc">Per entry, guest validates parking ticket at reception.</p>
+      </div>
+    </div>
+
+    <!-- Operating rules -->
+    <p class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15 1.65 1.65 0 0 0 3.17 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Key terms
+    </p>
+    <div class="neo-rules">
+      <div class="neo-rule">
+        <div class="nr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <p class="nr-label">Hours</p>
+        <p class="nr-value">12 noon – 9 PM</p>
+      </div>
+      <div class="neo-rule">
+        <div class="nr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="11" x2="23" y2="11"/></svg></div>
+        <p class="nr-label">Guest data</p>
+        <p class="nr-value">ID only, no names</p>
+      </div>
+      <div class="neo-rule">
+        <div class="nr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <p class="nr-label">Termination</p>
+        <p class="nr-value">7 days notice</p>
+      </div>
+      <div class="neo-rule">
+        <div class="nr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <p class="nr-label">Google Maps</p>
+        <p class="nr-value">Maintain 4.0</p>
+      </div>
+      <div class="neo-rule">
+        <div class="nr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M17 7H7M17 7v10"/></svg></div>
+        <p class="nr-label">In &amp; out</p>
+        <p class="nr-value">Allowed freely</p>
+      </div>
+      <div class="neo-rule">
+        <div class="nr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <p class="nr-label">T&amp;C mods</p>
+        <p class="nr-value">Anytime</p>
+      </div>
+    </div>
+
+    <!-- Money flow (Package A only) -->
+    <p class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+      Money flow — per guest per day
+    </p>
+    <div class="flow-grid">
+      <div class="flow-card c-customer">
+        <div class="who-row">
+          <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+          <p class="who">Guest pays RWM</p>
+        </div>
+        <p class="amt">RM 40</p>
+        <p class="note">nett per day pass</p>
+      </div>
+      <div class="flow-card c-rwm">
+        <div class="who-row">
+          <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/></svg></span>
+          <p class="who">RWM keeps</p>
+        </div>
+        <p class="amt">RM 12</p>
+        <p class="note">30% commission</p>
+      </div>
+      <div class="flow-card c-hotel">
+        <div class="who-row">
+          <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2M15 7v0M15 11v0M15 15v0"/></svg></span>
+          <p class="who">Hotel gets</p>
+        </div>
+        <p class="amt">RM 28</p>
+        <p class="note">monthly payout</p>
+      </div>
+      <div class="flow-card c-cafe">
+        <div class="who-row">
+          <span class="who-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12v0M18 12v0"/></svg></span>
+          <p class="who">F&amp;B (if any)</p>
+        </div>
+        <p class="amt">Direct</p>
+        <p class="note">100% Art &amp; Soul</p>
+      </div>
+    </div>
+
+    <!-- Revenue simulator -->
+    <div class="card rev-sim">
+      <h3>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Monthly revenue simulator
+      </h3>
+
+      <div class="sim-row">
+        <label>Guests / month</label>
+        <input type="range" id="neo-gpd" min="1" max="30" value="1" step="1" style="flex:1" oninput="neoSim()">
+        <span class="sim-val" id="neo-gpd-v">1</span>
+      </div>
+      <div class="sim-row">
+        <label>Avg F&amp;B spend</label>
+        <input type="range" id="neo-fnb" min="0" max="80" value="15" step="1" style="flex:1" oninput="neoSim()">
+        <span class="sim-val" id="neo-fnb-v">RM 15</span>
+      </div>
+
+      <hr class="sim-divider">
+
+      <!-- Waterfall bars -->
+      <div class="sim-waterfall" id="neo-wf"></div>
+      <div class="sim-wf-labels"><span>Bookings</span><span>Commission</span><span>Hotel net</span><span>F&amp;B + SST 8%</span></div>
+
+      <hr class="sim-divider">
+
+      <!-- Breakdown cards -->
+      <div class="sim-breakdown">
+        <div class="sim-box sb-booking">
+          <p class="sb-label">Gross bookings</p>
+          <p class="sb-amount" id="neo-s-gross">RM 40</p>
+          <p class="sb-sub" id="neo-s-gross-sub">1 guest × RM 40 nett</p>
+        </div>
+        <div class="sim-box sb-comm">
+          <p class="sb-label">RWM commission <span class="sb-tag">30%</span></p>
+          <p class="sb-amount" id="neo-s-comm">– RM 12</p>
+          <p class="sb-sub" id="neo-s-comm-sub">RM 12 per guest × 1 booking</p>
+        </div>
+        <div class="sim-box sb-hotel">
+          <p class="sb-label">Hotel booking revenue</p>
+          <p class="sb-amount" id="neo-s-hotel">RM 28</p>
+          <p class="sb-sub" id="neo-s-hotel-sub">RM 28 net × 1 booking</p>
+        </div>
+        <div class="sim-box sb-fnb">
+          <p class="sb-label">F&amp;B revenue (direct) <span class="sb-tag">SST 8%</span></p>
+          <p class="sb-amount" id="neo-s-fnb">RM 16</p>
+          <p class="sb-sub" id="neo-s-fnb-sub">RM 15 subtotal + <strong>RM 1.20 SST 8%</strong> = RM 16.20 collected<br>Zero RWM commission on this</p>
+        </div>
+      </div>
+
+      <!-- Total bar -->
+      <div class="sim-total-bar">
+        <div>
+          <p class="stb-label">Total monthly revenue</p>
+          <p class="stb-sub" id="neo-s-tsub">RM 28 booking + RM 16 F&amp;B</p>
+        </div>
+        <p class="stb-amount" id="neo-s-total">RM 44</p>
+      </div>
+
+      <!-- SST callout -->
+      <div class="sim-callout" style="margin-top:14px;background:color-mix(in srgb, var(--gold) 8%, var(--glass));border-color:color-mix(in srgb, var(--gold) 22%, transparent)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gold)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div><strong>SST 8%:</strong> All F&amp;B sales at Art &amp; Soul Cafe are subject to 8% Service Tax (cafe inside hotel rate). The RM 40 booking fee from RWM is nett — no SST on that. SST only applies to food &amp; drink orders at the cafe counter.</div>
+      </div>
+
+      <!-- Reality check -->
+      <div class="sim-callout" style="margin-top:10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div><strong>Reality check:</strong> RWM currently has <strong>zero bookings in Penang</strong> across 14 months of operation (May 2025 – Jun 2026). Their entire user base is in KL/Selangor. Even 1 guest/month is a win — this is a new market for them. Revenue expectations should be managed accordingly. The real upside is if these guests order F&amp;B beyond the included coffee/water, since that's 100% Art &amp; Soul revenue with no RWM commission (just 8% SST).</div>
+      </div>
+
+      <!-- Billing -->
+      <div class="sim-callout" style="margin-top:10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <div><strong>Billing:</strong> RWM pays hotel monthly — full payment listing + separate 30% commission invoice as requested. F&amp;B collected directly at the counter, normal POS flow, 8% SST applied.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========== A/B CONTENT (existing simulator) ========== -->
+  <div class="ab-only">
 
   <!-- Slider -->
   <div class="card slider-card">
@@ -628,6 +1057,8 @@
     </div>
   </div>
 
+  </div> <!-- /ab-only -->
+
 </div>
 
 <script>
@@ -668,7 +1099,10 @@ function setPkg(p) {
   pkg = p;
   document.getElementById('tab-A').classList.toggle('active', p === 'A');
   document.getElementById('tab-B').classList.toggle('active', p === 'B');
-  render();
+  document.getElementById('tab-Neo').classList.toggle('active', p === 'Neo');
+  document.querySelector('.wrap').classList.toggle('neo-active', p === 'Neo');
+  if (p !== 'Neo') render();
+  else neoSim();
 }
 function setBill(v) { document.getElementById('bill').value = v; render(); }
 function r2(n) { return Math.round(n * 100) / 100; }
@@ -840,6 +1274,54 @@ function render() {
 
 applyTheme();
 render();
+
+/* ---- Neo revenue simulator ---- */
+function neoSim() {
+  const totalGuests = parseInt(document.getElementById('neo-gpd').value);
+  const favg = parseInt(document.getElementById('neo-fnb').value);
+
+  document.getElementById('neo-gpd-v').textContent = totalGuests;
+  document.getElementById('neo-fnb-v').textContent = 'RM ' + favg;
+
+  const gross = totalGuests * 40;
+  const comm  = Math.round(gross * 0.3);
+  const hotelNet = gross - comm;
+  const fnbSub = totalGuests * favg;
+  const fnbSST = Math.round(fnbSub * 0.08 * 100) / 100;
+  const fnbTotal = Math.round((fnbSub + fnbSST) * 100) / 100;
+  const grandTotal = Math.round((hotelNet + fnbTotal) * 100) / 100;
+
+  document.getElementById('neo-s-gross').textContent = 'RM ' + gross.toLocaleString();
+  document.getElementById('neo-s-gross-sub').textContent =
+    totalGuests + ' guest' + (totalGuests > 1 ? 's' : '') + ' × RM 40 nett';
+
+  document.getElementById('neo-s-comm').textContent = '– RM ' + comm.toLocaleString();
+  document.getElementById('neo-s-comm-sub').textContent =
+    'RM 12 per guest × ' + totalGuests + ' booking' + (totalGuests > 1 ? 's' : '');
+
+  document.getElementById('neo-s-hotel').textContent = 'RM ' + hotelNet.toLocaleString();
+  document.getElementById('neo-s-hotel-sub').textContent =
+    'RM 28 net × ' + totalGuests + ' booking' + (totalGuests > 1 ? 's' : '');
+
+  document.getElementById('neo-s-fnb').textContent = 'RM ' + fnbTotal.toFixed(0);
+  document.getElementById('neo-s-fnb-sub').innerHTML = favg > 0
+    ? 'RM ' + favg + ' subtotal + <strong>RM ' + fnbSST.toFixed(2) + ' SST 8%</strong> = RM ' + fnbTotal.toFixed(2) + ' collected<br>Zero RWM commission on this'
+    : 'No F&amp;B ordered — guests only used included coffee/water';
+
+  document.getElementById('neo-s-total').textContent = 'RM ' + grandTotal.toFixed(0);
+  document.getElementById('neo-s-tsub').textContent =
+    'RM ' + hotelNet + ' booking + RM ' + fnbTotal.toFixed(0) + ' F&B (incl. SST 8%)';
+
+  /* waterfall bars */
+  var maxVal = Math.max(gross, comm, hotelNet, fnbTotal, 1);
+  var wf = document.getElementById('neo-wf');
+  wf.innerHTML =
+    '<div class="sim-wf-bar wf-book" style="height:' + Math.round((gross / maxVal) * 72 + 8) + 'px"></div>' +
+    '<div class="sim-wf-bar wf-comm" style="height:' + Math.round((comm / maxVal) * 72 + 8) + 'px"></div>' +
+    '<div class="sim-wf-bar wf-hotel" style="height:' + Math.round((hotelNet / maxVal) * 72 + 8) + 'px"></div>' +
+    '<div class="sim-wf-bar wf-fnb" style="height:' + Math.round((fnbTotal / maxVal) * 72 + 8) + 'px"></div>';
+}
+neoSim();
 </script>
 </body>
 </html>
